@@ -1,32 +1,38 @@
-// controllers/newsController.js
-const newsData = require('../data/json/homepageNews.json');
+const pool = require('../config/database');
 
-const getNews = (req, res) => {
-    // console.log('getNews called with query:', req.query);
+// Получить список новостей (с фильтром по региону)
+const getNews = async (req, res) => {
     try {
         const region = req.query.region || 'world';
-        const allNews = newsData?.news ?? [];
         
-        // Фильтруем по региону
-        const filtered = allNews.filter(n => n.region === region);
+        let query = 'SELECT * FROM homepage_news';
+        let params = [];
 
-        res.json(filtered);
+        if (region !== 'all') {
+            query += ' WHERE region = ?';
+            params.push(region);
+        }
+
+        query += ' ORDER BY date DESC, id DESC';
+
+        const [rows] = await pool.execute(query, params);
+        res.json(rows);
     } catch (err) {
         console.error('getNews error:', err);
         res.status(500).json({ error: 'Internal server error' });
     }
 };
-const getNewsById = (req, res) => {
+
+// Получить одну новость по ID
+const getNewsById = async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const allNews = newsData?.news ?? [];
-        const newsItem = allNews.find(n => n.id === id);
+        const [rows] = await pool.execute('SELECT * FROM homepage_news WHERE id = ?', [id]);
 
-        if (!newsItem) {
+        if (rows.length === 0) {
             return res.status(404).json({ error: 'Новость не найдена' });
         }
-
-        res.json(newsItem);
+        res.json(rows[0]);
     } catch (err) {
         console.error('getNewsById error:', err);
         res.status(500).json({ error: 'Internal server error' });
@@ -35,5 +41,5 @@ const getNewsById = (req, res) => {
 
 module.exports = {
     getNews,
-    getNewsById,
+    getNewsById
 };

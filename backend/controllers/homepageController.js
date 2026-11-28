@@ -101,14 +101,14 @@ const getPlayerById = async (req, res) => {
     }
 };
 
-const getPlayerNews = (req, res) => {
+const getPlayerNews = async (req, res) => {
     try {
-        // Пока оставляем в JSON, так как новости игроков мы еще не мигрировали
-        const playerNews = require('../data/json/playerNews.json');
         const playerId = parseInt(req.params.id);
-        const allNews = playerNews?.news ?? [];
-        const filteredNews = allNews.filter(n => n.playerId === playerId);
-        res.json(filteredNews);
+        const [rows] = await pool.execute(
+            'SELECT * FROM player_news WHERE player_id = ? ORDER BY date DESC',
+            [playerId]
+        );
+        res.json(rows);
     } catch (err) {
         console.error('getPlayerNews error:', err);
         res.status(500).json({ error: 'Internal server error' });
