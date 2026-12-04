@@ -9,6 +9,8 @@ client/build/
 backend/media/videos/
 # env files
 .env
+.env.*
+!.env.example
 backend/.env
 client/.env
 
