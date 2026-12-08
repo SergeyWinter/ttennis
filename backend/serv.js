@@ -9,6 +9,7 @@ const citiesRoutes = require('./routes/citiesRoutes');
 const newsRoutes = require('./routes/newsRoutes');
 const eventsRoutes = require('./routes/eventsRoutes');
 const fntrRoutes = require('./routes/fntrRoutes');
+const adminNewsRoutes = require('./routes/adminNewsRoutes');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -26,6 +27,7 @@ app.use('/api/cities', citiesRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/fntr', fntrRoutes);
+app.use('/api/admin/news', adminNewsRoutes);// Админские роуты (защищённые)
 app.use('/image', express.static('media/image'));
 app.use('/videos', express.static('media/videos'));
 // подключение build
