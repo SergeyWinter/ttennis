@@ -2,6 +2,7 @@ import React from 'react';
 import { Container, Button, Card, Alert } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { logout, getUser } from '../services/authService';
+import { AdminNewsForm } from '../components/AdminNewsForm'; // 👈 Импорт
 
 function AdminPage() {
     const navigate = useNavigate();
@@ -25,10 +26,7 @@ function AdminPage() {
                     </Button>
                 </div>
             </div>
-
-            <Alert variant="info">
-                Здесь будет форма добавления новостей и управление контентом.
-            </Alert>
+            <AdminNewsForm />
         </Container>
     );
 }
