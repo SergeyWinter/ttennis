@@ -10,6 +10,7 @@ const newsRoutes = require('./routes/newsRoutes');
 const eventsRoutes = require('./routes/eventsRoutes');
 const fntrRoutes = require('./routes/fntrRoutes');
 const adminNewsRoutes = require('./routes/adminNewsRoutes');
+const authRoutes = require('./routes/authRoutes');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -21,6 +22,7 @@ app.use(express.json());
 //   res.json({ message: 'API работает' });
 // });
 app.use('/api',testRoutes);
+app.use('/api/auth', authRoutes);
 app.use('/api/homepage', homepageRoutes);// API временный для client   //http://localhost:5001/api/homepage
 app.use('/api/videos', videosRoutes);
 app.use('/api/cities', citiesRoutes);
