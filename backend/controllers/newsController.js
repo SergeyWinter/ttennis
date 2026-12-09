@@ -1,7 +1,7 @@
 // newsController.js
 const pool = require('../config/database');
 // Разрешённые регионы
-const allowedRegions = ['world', 'russia'];
+const allowedRegions = ['world', 'russia','moscow', 'spb', 'ekb', 'kazan', 'novosib', 'rostov', 'krasnodar', 'nizhny'];
 // Получить список новостей
 const getNews = async (req, res) => {
     try {
