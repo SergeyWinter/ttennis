@@ -39,3 +39,14 @@ export async function deleteNews(id) {
         method: 'DELETE'
     });
 }
+export async function updateNews(id, newsData) {
+    return fetchWithAuth(`/api/admin/news/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(newsData)
+    });
+}
+export async function getAllNewsAdmin() {
+    const res = await fetch(`${API_BASE}/api/news?region=all`);
+    if (!res.ok) throw new Error('Не удалось загрузить новости');
+    return res.json();
+}

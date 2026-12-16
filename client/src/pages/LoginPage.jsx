@@ -1,11 +1,13 @@
+//LoginPage.jsx
 import React, { useState } from 'react';
-import { Container, Form, Button, Alert, Card } from 'react-bootstrap';
+import { Container, Form, Button, Alert, Card, InputGroup } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 
 function LoginPage() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false); // 👈 Состояние для видимости
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
@@ -17,11 +19,8 @@ function LoginPage() {
 
         try {
             const data = await login(username, password);
-            // Сохраняем токен и данные пользователя
             localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
-            
-            // Перенаправляем в админку
             navigate('/admin');
         } catch (err) {
             setError(err.message);
@@ -54,13 +53,24 @@ function LoginPage() {
 
                         <Form.Group className="mb-4">
                             <Form.Label>Пароль</Form.Label>
-                            <Form.Control
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                placeholder="Введите пароль"
-                            />
+                            <InputGroup>
+                                <Form.Control
+                                    type={showPassword ? "text" : "password"} // 👈 Переключаем тип
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    placeholder="Введите пароль"
+                                />
+                                <Button 
+                                    variant="outline-secondary" 
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    // type="button" — важно, чтобы кнопка не отправляла форму!
+                                    type="button"
+                                    style={{ borderColor: 'rgb(56, 235, 235)', color: 'rgb(56, 235, 235)' }}
+                                >
+                                    {showPassword ? '🙈' : '👁️'}
+                                </Button>
+                            </InputGroup>
                         </Form.Group>
 
                         <Button variant="info" type="submit" className="w-100" disabled={loading}>

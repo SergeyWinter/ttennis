@@ -10,8 +10,8 @@ export async function login(username, password) {
         body: JSON.stringify({ username, password }),
     });
 
-    const data = await res.json();
-
+    const data = await res.json();//token,user{id: 1, username:.... 
+    // console.log('login response:', data);
     if (!res.ok) {
         throw new Error(data.error || 'Ошибка входа');
     }

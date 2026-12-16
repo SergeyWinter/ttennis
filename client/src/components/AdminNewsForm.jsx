@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+//AdminNewsForm.jsx
+import React, { useState, useEffect } from 'react';
 import { Form, Button, Alert, Row, Col } from 'react-bootstrap';
-import { createNews } from '../services/adminService';
+import { createNews, updateNews } from '../services/adminService';
 
-function AdminNewsForm({ onSuccess }) {
+function AdminNewsForm({ onSuccess, editingNews = null, onCancelEdit }) {
     const [formData, setFormData] = useState({
         region: 'world',
         category: '',
-        date: new Date().toISOString().split('T')[0], // Сегодняшняя дата
+        date: new Date().toISOString().split('T')[0],
         title: '',
         preview: '',
         text: '',
@@ -15,6 +16,21 @@ function AdminNewsForm({ onSuccess }) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    // Если передана новость для редактирования — заполняем форму
+    useEffect(() => {
+        if (editingNews) {
+            setFormData({
+                region: editingNews.region || 'world',
+                category: editingNews.category || '',
+                date: editingNews.date ? editingNews.date.split('T')[0] : new Date().toISOString().split('T')[0],
+                title: editingNews.title || '',
+                preview: editingNews.preview || '',
+                text: editingNews.text || '',
+                image: editingNews.image || ''
+            });
+        }
+    }, [editingNews]);
 
     const handleChange = (e) => {
         setFormData({
@@ -30,19 +46,27 @@ function AdminNewsForm({ onSuccess }) {
         setLoading(true);
 
         try {
-            await createNews(formData);
-            setSuccess(true);
-            // Очищаем форму
-            setFormData({
-                region: 'world',
-                category: '',
-                date: new Date().toISOString().split('T')[0],
-                title: '',
-                preview: '',
-                text: '',
-                image: ''
-            });
-            if (onSuccess) onSuccess(); // Коллбэк для обновления списка (если нужно)
+            if (editingNews) {
+                // Режим редактирования
+                await updateNews(editingNews.id, formData);
+                setSuccess(true);
+                if (onSuccess) onSuccess();
+            } else {
+                // Режим создания
+                await createNews(formData);
+                setSuccess(true);
+                // Очищаем форму
+                setFormData({
+                    region: 'world',
+                    category: '',
+                    date: new Date().toISOString().split('T')[0],
+                    title: '',
+                    preview: '',
+                    text: '',
+                    image: ''
+                });
+                if (onSuccess) onSuccess();
+            }
         } catch (err) {
             setError(err.message);
         } finally {
@@ -52,10 +76,12 @@ function AdminNewsForm({ onSuccess }) {
 
     return (
         <Form onSubmit={handleSubmit} className="p-4 border border-info rounded bg-dark text-light">
-            <h4 style={{ color: 'rgb(56, 235, 235)' }} className="mb-4">Добавить новость</h4>
+            <h4 style={{ color: 'rgb(56, 235, 235)' }} className="mb-4">
+                {editingNews ? 'Редактировать новость' : 'Добавить новость'}
+            </h4>
 
             {error && <Alert variant="danger">{error}</Alert>}
-            {success && <Alert variant="success">Новость успешно добавлена!</Alert>}
+            {success && <Alert variant="success">{editingNews ? 'Новость обновлена!' : 'Новость успешно добавлена!'}</Alert>}
 
             <Row>
                 <Col md={6}>
@@ -66,7 +92,6 @@ function AdminNewsForm({ onSuccess }) {
                             <option value="moscow">Москва</option>
                             <option value="spb">Санкт-Петербург</option>
                             <option value="ekb">Екатеринбург</option>
-                            {/* Добавь остальные города */}
                         </Form.Select>
                     </Form.Group>
                 </Col>
@@ -109,9 +134,16 @@ function AdminNewsForm({ onSuccess }) {
                 <Form.Control type="text" name="image" value={formData.image} onChange={handleChange} placeholder="/image/news/photo.jpg" />
             </Form.Group>
 
-            <Button variant="info" type="submit" disabled={loading}>
-                {loading ? 'Создание...' : 'Создать новость'}
-            </Button>
+            <div className="d-flex gap-2">
+                <Button variant="info" type="submit" disabled={loading}>
+                    {loading ? 'Сохранение...' : (editingNews ? 'Сохранить изменения' : 'Создать новость')}
+                </Button>
+                {editingNews && (
+                    <Button variant="outline-secondary" type="button" onClick={onCancelEdit}>
+                        Отменить
+                    </Button>
+                )}
+            </div>
         </Form>
     );
 }
