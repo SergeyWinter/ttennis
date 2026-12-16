@@ -46,7 +46,7 @@ export async function updateNews(id, newsData) {
     });
 }
 export async function getAllNewsAdmin() {
-    const res = await fetch(`${API_BASE}/api/news?region=all`);
+    const res = await fetch(`${API_BASE}/api/news?region=all&limit=100`);
     if (!res.ok) throw new Error('Не удалось загрузить новости');
     return res.json();
 }
