@@ -1,27 +1,16 @@
-// controllers/citiesController.js
+// citiesController.js — API для работы с городами
+const pool = require('../config/database');
 
-// Пока базы нет, держим данные здесь.
-// Потом заменишь на запрос к БД (например, через Sequelize или Mongoose).
-const CITIES = [
-    { value: 'moscow',    label: 'Москва' },
-    { value: 'spb',       label: 'Санкт-Петербург' },
-    { value: 'ekb',       label: 'Екатеринбург' },
-    { value: 'kazan',     label: 'Казань' },
-    { value: 'novosib',   label: 'Новосибирск' },
-    { value: 'rostov',    label: 'Ростов-на-Дону' },
-    { value: 'krasnodar', label: 'Краснодар' },
-    { value: 'nizhny',    label: 'Нижний Новгород' },
-];
-
-const getCities = (req, res) => {
+const getCities = async (req, res) => {
     try {
-        res.json(CITIES);
-    } catch (error) {
-        console.error('Ошибка в getCities:', error);
-        res.status(500).json({ message: 'Ошибка сервера при получении городов' });
+        const [rows] = await pool.execute(
+            'SELECT code as value, name as label FROM cities WHERE is_active = TRUE ORDER BY name'
+        );
+        res.json(rows);
+    } catch (err) {
+        console.error('getCities error:', err);
+        res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-module.exports = {
-    getCities,
-};
+module.exports = { getCities };

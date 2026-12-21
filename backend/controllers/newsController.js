@@ -1,18 +1,22 @@
 // newsController.js
 const pool = require('../config/database');
-// Разрешённые регионы
-const allowedRegions = ['world', 'russia','moscow', 'spb', 'ekb', 'kazan', 'novosib', 'rostov', 'krasnodar', 'nizhny'];
-// Получить список новостей
+
 const getNews = async (req, res) => {
     try {
         const region = req.query.region || 'world';
-        const search = req.query.search || ''; // 👈 Новый параметр
-        
-        if (region !== 'all' && !allowedRegions.includes(region)) {
-            return res.status(400).json({ error: 'Некорректный регион' });
-        }
-
+        const search = req.query.search || '';
         const limit = Math.min(parseInt(req.query.limit, 10) || 20, 50);
+
+        // Проверяем регион
+        if (region !== 'all' && region !== 'world') {
+            const [cityCheck] = await pool.execute(
+                'SELECT id FROM cities WHERE code = ? AND is_active = TRUE',
+                [region]
+            );
+            if (cityCheck.length === 0) {
+                return res.status(400).json({ error: 'Некорректный регион' });
+            }
+        }
 
         let query = 'SELECT * FROM homepage_news';
         let params = [];
@@ -24,8 +28,8 @@ const getNews = async (req, res) => {
         }
 
         if (search) {
-            conditions.push('title LIKE ?'); // 👈 Поиск по заголовку
-            params.push(`%${search}%`);       // % означает "любые символы до и после"
+            conditions.push('title LIKE ?');
+            params.push(`%${search}%`);
         }
 
         if (conditions.length > 0) {
