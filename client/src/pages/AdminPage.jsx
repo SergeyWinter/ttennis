@@ -1,16 +1,17 @@
-//AdminPage.jsx
+// AdminPage.jsx — панель управления с вкладками (новости и города)
 import React, { useState } from 'react';
-import { Container, Button } from 'react-bootstrap';
+import { Container, Button, Nav, Tab } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { logout, getUser } from '../services/authService';
 import { AdminNewsForm } from '../components/AdminNewsForm';
 import { AdminNewsList } from '../components/AdminNewsList';
+import { AdminCitiesList } from '../components/AdminCitiesList'; // 👈 Импорт
 
 function AdminPage() {
     const navigate = useNavigate();
     const user = getUser();
     const [editingNews, setEditingNews] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0); // Ключ для принудительного обновления списка
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const handleLogout = () => {
         logout();
@@ -19,7 +20,7 @@ function AdminPage() {
 
     const handleEdit = (newsItem) => {
         setEditingNews(newsItem);
-        window.scrollTo({ top: 0, behavior: 'smooth' }); // Прокрутка к форме
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleCancelEdit = () => {
@@ -27,8 +28,8 @@ function AdminPage() {
     };
 
     const handleSuccess = () => {
-        setEditingNews(null); // Закрываем режим редактирования
-        setRefreshKey(prev => prev + 1); // Обновляем список
+        setEditingNews(null);
+        setRefreshKey(prev => prev + 1);
     };
 
     return (
@@ -45,20 +46,32 @@ function AdminPage() {
                 </div>
             </div>
 
-            {/* Форма (создание или редактирование) */}
-            <AdminNewsForm 
-                onSuccess={handleSuccess} 
-                editingNews={editingNews}
-                onCancelEdit={handleCancelEdit}
-            />
-            
-            <hr className="border-info my-5" />
-            
-            {/* Список новостей */}
-            <AdminNewsList 
-                key={refreshKey} // При изменении ключа компонент перемонтируется и перезапросит данные
-                onEdit={handleEdit} 
-            />
+            <Tab.Container defaultActiveKey="news">
+                <Nav variant="pills" className="mb-4">
+                    <Nav.Item className="me-2">
+                        <Nav.Link eventKey="news" className="text-info border border-info">📰 Новости</Nav.Link>
+                    </Nav.Item>
+                    <Nav.Item>
+                        <Nav.Link eventKey="cities" className="text-info border border-info">🏙 Города</Nav.Link>
+                    </Nav.Item>
+                </Nav>
+
+                <Tab.Content>
+                    <Tab.Pane eventKey="news">
+                        <AdminNewsForm 
+                            onSuccess={handleSuccess} 
+                            editingNews={editingNews}
+                            onCancelEdit={handleCancelEdit}
+                        />
+                        <hr className="border-info my-5" />
+                        <AdminNewsList key={refreshKey} onEdit={handleEdit} />
+                    </Tab.Pane>
+
+                    <Tab.Pane eventKey="cities">
+                        <AdminCitiesList />
+                    </Tab.Pane>
+                </Tab.Content>
+            </Tab.Container>
         </Container>
     );
 }

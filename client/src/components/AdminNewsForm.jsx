@@ -1,7 +1,8 @@
-//AdminNewsForm.jsx
+// AdminNewsForm.jsx — форма добавления/редактирования новости с динамическим списком городов
 import React, { useState, useEffect } from 'react';
 import { Form, Button, Alert, Row, Col } from 'react-bootstrap';
 import { createNews, updateNews } from '../services/adminService';
+import { getAllCitiesAdmin } from '../services/adminCitiesService'; //  Импорт сервиса городов
 
 function AdminNewsForm({ onSuccess, editingNews = null, onCancelEdit }) {
     const [formData, setFormData] = useState({
@@ -13,9 +14,23 @@ function AdminNewsForm({ onSuccess, editingNews = null, onCancelEdit }) {
         text: '',
         image: ''
     });
+    const [cities, setCities] = useState([]); // 👈 Состояние для городов
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    // Загружаем города при монтировании
+    useEffect(() => {
+        const loadCities = async () => {
+            try {
+                const data = await getAllCitiesAdmin();
+                setCities(data);
+            } catch (err) {
+                console.error('Ошибка загрузки городов:', err);
+            }
+        };
+        loadCities();
+    }, []);
 
     // Если передана новость для редактирования — заполняем форму
     useEffect(() => {
@@ -47,15 +62,12 @@ function AdminNewsForm({ onSuccess, editingNews = null, onCancelEdit }) {
 
         try {
             if (editingNews) {
-                // Режим редактирования
                 await updateNews(editingNews.id, formData);
                 setSuccess(true);
                 if (onSuccess) onSuccess();
             } else {
-                // Режим создания
                 await createNews(formData);
                 setSuccess(true);
-                // Очищаем форму
                 setFormData({
                     region: 'world',
                     category: '',
@@ -89,9 +101,12 @@ function AdminNewsForm({ onSuccess, editingNews = null, onCancelEdit }) {
                         <Form.Label>Регион</Form.Label>
                         <Form.Select name="region" value={formData.region} onChange={handleChange}>
                             <option value="world">🌍 Весь мир</option>
-                            <option value="moscow">Москва</option>
-                            <option value="spb">Санкт-Петербург</option>
-                            <option value="ekb">Екатеринбург</option>
+                            {/* 👇 Динамический список городов */}
+                            {cities.filter(c => c.is_active).map(city => (
+                                <option key={city.code} value={city.code}>
+                                    {city.name}
+                                </option>
+                            ))}
                         </Form.Select>
                     </Form.Group>
                 </Col>
