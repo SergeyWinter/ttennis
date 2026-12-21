@@ -11,6 +11,7 @@ const eventsRoutes = require('./routes/eventsRoutes');
 const fntrRoutes = require('./routes/fntrRoutes');
 const adminNewsRoutes = require('./routes/adminNewsRoutes');
 const authRoutes = require('./routes/authRoutes');
+const adminCitiesRoutes = require('./routes/adminCitiesRoutes');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -26,6 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/homepage', homepageRoutes);// API временный для client   //http://localhost:5001/api/homepage
 app.use('/api/videos', videosRoutes);
 app.use('/api/cities', citiesRoutes);
+app.use('/api/admin/cities', adminCitiesRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/fntr', fntrRoutes);

@@ -6,7 +6,10 @@ async function createAdmin() {
     try {
         const username = 'admin';
         const email = 'admin@example.com';
-        const password = 'SuperSecret123!'; // Потом поменяешь
+        const password = process.env.ADMIN_PASSWORD; // Берем из .env
+        if (!password) {
+            console.error('❌ Ошибка: ADMIN_PASSWORD не задан в .env');
+            process.exit(1);}
         const roleId = 1; // 1 = admin
 
         // Хешируем пароль через Argon2id
